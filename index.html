@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HospitalCare</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Loading overlay shown while initial data loads from storage -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading your saved data...</div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- ══════════════════════════ LANDING ══════ -->
+<div class="screen" id="s-land">
+  <div class="center-page">
+    <div class="landing-card">
+      <div class="landing-hero">
+        <div style="font-size:38px;margin-bottom:10px;">⚕️</div>
+        <h1>HospitalCare</h1>
+        <p>Hospital Appointment Scheduling System</p>
+      </div>
+      <div class="landing-body">
+        <div class="slabel" style="text-align:center;margin-bottom:14px;">Continue as</div>
+        <div class="role-grid">
+          <div class="role-btn rp" onclick="pickRole('patient')" id="rb-p">
+            <div class="ri">🧑‍⚕️</div><div class="rl">Patient</div>
+          </div>
+          <div class="role-btn ra" onclick="pickRole('admin')" id="rb-a">
+            <div class="ri">🔧</div><div class="rl">Admin</div>
+          </div>
+        </div>
+
+        <!-- Patient forms -->
+        <div class="auth-sec" id="as-p">
+          <div class="tabs">
+            <button class="tab active" onclick="ptab('login')" id="pt-l">Sign in</button>
+            <button class="tab" onclick="ptab('reg')" id="pt-r">Register</button>
+          </div>
+          <div id="pf-l">
+            <div class="form-group"><label>Username</label><input id="l-u" type="text" placeholder="Username"/></div>
+            <div class="form-group"><label>Password</label><input id="l-p" type="password" placeholder="Password"/></div>
+            <button class="btn btn-primary btn-block mt16" onclick="doLogin()" id="login-btn">Sign in</button>
+            <p class="tm mt16" style="text-align:center;">No account? <span style="color:var(--green);cursor:pointer;font-weight:500;" onclick="ptab('reg')">Register</span></p>
+          </div>
+          <div id="pf-r" style="display:none;">
+            <div class="form-row">
+              <div class="form-group"><label>Full name</label><input id="r-n" type="text" placeholder="Full name"/></div>
+              <div class="form-group"><label>Patient ID</label><input id="r-i" type="text" placeholder="NID/Card no."/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Username</label><input id="r-u" type="text" placeholder="Username"/></div>
+              <div class="form-group"><label>Password</label><input id="r-p" type="password" placeholder="Password"/></div>
+            </div>
+            <div class="form-group"><label>Medical history <span style="font-weight:400;color:var(--brown3)">(optional)</span></label><textarea id="r-h" rows="2" placeholder="Any relevant history..."></textarea></div>
+            <button class="btn btn-primary btn-block" onclick="doRegister()" id="reg-btn">Create account</button>
+            <p class="tm mt16" style="text-align:center;">Have account? <span style="color:var(--green);cursor:pointer;font-weight:500;" onclick="ptab('login')">Sign in</span></p>
+          </div>
+        </div>
+
+        <!-- Admin form -->
+        <div class="auth-sec" id="as-a">
+          <div class="note o">🔒 Admin access only. Enter the admin password to continue.</div>
+          <div class="form-group"><label>Admin password</label><input id="a-pw" type="password" class="af" placeholder="Enter admin password"/></div>
+          <p class="form-note" style="margin-bottom:12px;">Default: <strong>admin123</strong></p>
+          <button class="btn btn-admin btn-block" onclick="doAdminLogin()">Enter admin panel →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ ADMIN DASHBOARD ══════ -->
+<div class="screen" id="s-admin">
+  <header class="topbar">
+    <div class="brand"><div class="brand-cross"></div>HospitalCare</div>
+    <div class="topbar-right">
+      <span class="sync-note" id="sync-status"></span>
+      <div class="user-pill admin"><div class="user-ava ava-a">A</div>Administrator</div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  <div class="dash-nav"><div class="nav-inner">
+    <button class="dt aa" onclick="atab('a-ov')"  id="adt-ov">Overview</button>
+    <button class="dt"    onclick="atab('a-doc')" id="adt-doc">Manage Doctors</button>
+    <button class="dt"    onclick="atab('a-apt')" id="adt-apt">All Appointments</button>
+  </div></div>
+  <div class="dash-main">
+
+    <!-- Overview -->
+    <div id="a-ov">
+      <div class="stats" id="a-stats"></div>
+      <div class="card"><div class="card-header"><h2>Recent appointments</h2></div><div class="card-body" id="a-recent"></div></div>
+    </div>
+
+    <!-- Manage Doctors -->
+    <div id="a-doc" style="display:none;">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><h2>Add new doctor</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group"><label>Doctor name</label><input id="d-n" type="text" placeholder="e.g. Ayesha Patel"/></div>
+            <div class="form-group"><label>Doctor ID</label><input id="d-i" type="text" placeholder="e.g. D001"/></div>
+          </div>
+          <div class="form-group"><label>Specialization</label><input id="d-s" type="text" placeholder="e.g. Cardiology"/></div>
+          <div class="form-group"><label>Visibility for patients</label>
+            <select id="d-v">
+              <option value="available">Available (visible to patients)</option>
+              <option value="unavailable">Unavailable (hidden from patients)</option>
+            </select>
+          </div>
+          <button class="btn btn-admin mt16" onclick="addDoc()" id="add-doc-btn">+ Add doctor</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Registered doctors</h2><span id="doc-count" class="badge" style="background:var(--blue2);color:var(--blue);">0 doctors</span></div>
+        <div class="card-body"><div id="a-doc-list"></div></div>
+      </div>
+    </div>
+
+    <!-- All Appointments -->
+    <div id="a-apt" style="display:none;">
+      <div class="fb" style="margin-bottom:16px;">
+        <div class="slabel" style="margin:0;">All patient appointments</div>
+        <div style="display:flex;gap:8px;">
+          <select id="apt-fil" onchange="renderAdminApts()" style="padding:6px 12px;border:1.5px solid var(--cream3);border-radius:var(--r);font-size:13px;background:var(--cream);font-family:'DM Sans',sans-serif;outline:none;">
+            <option value="all">All statuses</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="SLOT_TAKEN">Slot Taken</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="renderAdminApts()">↻</button>
+        </div>
+      </div>
+      <div id="a-apt-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════ PATIENT DASHBOARD ══════ -->
+<div class="screen" id="s-pat">
+  <header class="topbar">
+    <div class="brand"><div class="brand-cross"></div>HospitalCare</div>
+    <div class="topbar-right">
+      <span class="sync-note" id="sync-status-p"></span>
+      <div class="user-pill patient"><div class="user-ava ava-p" id="h-av">?</div><span id="h-nm">Patient</span></div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  <div class="dash-nav"><div class="nav-inner">
+    <button class="dt ap" onclick="ptdtab('pd-doc')" id="pdt-doc">Doctors</button>
+    <button class="dt"    onclick="ptdtab('pd-bk')"  id="pdt-bk">Book Appointment</button>
+    <button class="dt"    onclick="ptdtab('pd-ap')"  id="pdt-ap">My Appointments</button>
+  </div></div>
+  <div class="dash-main">
+
+    <!-- Doctors (available only) -->
+    <div id="pd-doc">
+      <div class="slabel">Available doctors</div>
+      <div class="doc-grid" id="p-docs"></div>
+    </div>
+
+    <!-- Book -->
+    <div id="pd-bk" style="display:none;">
+      <div class="card">
+        <div class="card-header"><h2>Book an appointment</h2></div>
+        <div class="card-body">
+          <div class="slabel">1 — Choose a doctor</div>
+          <div class="doc-grid" id="bk-grid"></div>
+          <div id="bk-err" style="font-size:12px;color:var(--red);margin-top:6px;"></div>
+          <div class="divider"></div>
+          <div class="slabel">2 — Date &amp; time</div>
+          <div class="form-row">
+            <div class="form-group"><label>Date</label><input id="b-dt" type="date"/></div>
+            <div class="form-group"><label>Time</label><input id="b-tm" type="time"/></div>
+          </div>
+          <p class="form-note">Appointments are confirmed instantly upon submission.</p>
+          <button class="btn btn-primary btn-block mt16" onclick="submitBook()" id="book-btn">Submit appointment request</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Appointments -->
+    <div id="pd-ap" style="display:none;">
+      <div class="fb" style="margin-bottom:16px;">
+        <div class="slabel" style="margin:0;">My appointments</div>
+        <button class="btn btn-ghost btn-sm" onclick="renderPatApts()">↻ Refresh</button>
+      </div>
+      <div id="p-apt-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Cancel modal -->
+<div id="cm" class="modal-bg" style="display:none;" onclick="bgc(event,'cm')">
+  <div class="modal">
+    <div class="mh"><h3>Cancel appointment</h3><button class="cx" onclick="cls('cm')">×</button></div>
+    <div class="mb"><p class="tm">Are you sure you want to cancel this appointment?</p><div id="cm-det" style="margin-top:14px;"></div></div>
+    <div class="mf">
+      <button class="btn btn-outline" onclick="cls('cm')">Keep it</button>
+      <button class="btn btn-danger" onclick="doCancel()" id="cancel-confirm-btn">Yes, cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove doctor modal -->
+<div id="rm" class="modal-bg" style="display:none;" onclick="bgc(event,'rm')">
+  <div class="modal">
+    <div class="mh"><h3>Remove doctor</h3><button class="cx" onclick="cls('rm')">×</button></div>
+    <div class="mb"><p class="tm">Remove this doctor? Existing appointments will not be affected.</p><div id="rm-det" style="margin-top:14px;"></div></div>
+    <div class="mf">
+      <button class="btn btn-outline" onclick="cls('rm')">Cancel</button>
+      <button class="btn btn-danger" onclick="doRemoveDoc()" id="rm-confirm-btn">Remove doctor</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
